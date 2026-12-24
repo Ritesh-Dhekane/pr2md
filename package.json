@@ -8,7 +8,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "test": "node --test",
-    "smoke": "node bin/pr2md.mjs whoami"
+    "smoke": "node bin/pr2md.mjs whoami && node bin/pr2md.mjs repos"
   },
-  "files": ["bin", "src"]
+  "files": ["bin", "src", ".env.example", "SECURITY.md"]
 }
