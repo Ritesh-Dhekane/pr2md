@@ -1,9 +1,15 @@
+import { existsSync } from "node:fs";
+
 /**
- * Loads .env files into process.env. With --env-file only that file (it must exist); otherwise .env in the
+ * Loads .env files into process.env. With --env only that file (it must exist); otherwise .env in the
  * current folder, then the repo root's. None overrides variables already set.
  */
 export function loadEnv(envFile) {
-  if (envFile) return process.loadEnvFile(envFile);
+  if (envFile) {
+    // Checked first: loadEnvFile on a missing path ends the process instead of throwing.
+    if (!existsSync(envFile)) throw new Error(`--env file not found: ${envFile}`);
+    return process.loadEnvFile(envFile);
+  }
   for (const file of [".env", new URL("../.env", import.meta.url)]) {
     try {
       process.loadEnvFile(file);
