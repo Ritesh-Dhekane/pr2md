@@ -1,0 +1,14 @@
+{
+  "name": "pr2md",
+  "version": "0.1.0",
+  "description": "Read-only: pull Bitbucket Cloud pull request status, reviews and comments as Markdown.",
+  "type": "module",
+  "license": "MIT",
+  "bin": { "pr2md": "bin/pr2md.mjs" },
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test",
+    "smoke": "node bin/pr2md.mjs whoami"
+  },
+  "files": ["bin", "src"]
+}
