@@ -67,11 +67,16 @@ test("--mine uses the workspace list and fetches rows that lack participants", a
 test("show gathers detail, builds and tasks", async () => {
   const pr = await getPullRequest(api(prRoutes).api, { workspace: "acme", repo: "web", id: "7" });
   assert.equal(pr.description, "Adds the login page.");
-  assert.deepEqual(pr.builds, [{ name: "Pipeline #12", state: "FAILED", url: "https://bitbucket.org/acme/web/pipelines/12", updated_on: "2026-12-20T11:00:00+00:00" }]);
+  assert.deepEqual(pr.builds, [{ name: "Pipeline #12", state: "FAILED", url: "https://bitbucket.org/acme/web/pipelines/12", updated_on: "2026-12-20T11:00:00+00:00", commit: "aaaaaaaaaaaa1111111111111111111111111111" }]);
+  assert.equal(pr.head_commit, "aaaaaaaaaaaa");
   assert.deepEqual(pr.tasks.map((t) => t.state), ["UNRESOLVED", "RESOLVED"]);
   const md = prDetail(pr);
   assert.match(md, /- Kim Lead \(changes requested\)/);
-  assert.match(md, /- FAILED: Pipeline #12/);
+  assert.match(md, /- Latest commit: aaaaaaaaaaaa\n/);
+  assert.match(md, /- FAILED: Pipeline #12 on aaaaaaaaaaaa, latest commit \(/);
+  const build = (commit) => prDetail({ ...pr, builds: [{ name: "CI", state: "SUCCESSFUL", commit }] });
+  assert.match(build("bbbbbbbbbbbb2222"), /- SUCCESSFUL: CI on bbbbbbbbbbbb, not the latest commit\n/);
+  assert.match(build(null), /- SUCCESSFUL: CI\n/);
   assert.match(md, /- \[ \] Add a test \(Kim Lead\)/);
 });
 
