@@ -99,3 +99,10 @@ test("PR table escapes pipes and marks drafts and truncation", async () => {
   assert.match(md, /page cap/);
   assert.equal(prTable({ values: [], truncated: false }), "No pull requests.");
 });
+
+test("inline comment threads are ordered by file, then line", () => {
+  const thread = (path, from, to) => ({ inline: { path, from, to }, author: { display_name: "Kim Lead" }, text: "Note", replies: [] });
+  const values = [thread("src/b.js", null, 5), thread("src/a.js", null, 100), thread("src/a.js", 20, null), thread("src/a.js", null, 9), thread("src/a.js", null, null)];
+  const headings = commentThreads({ values, truncated: false }).match(/^### .*/gm);
+  assert.deepEqual(headings, ["### src/a.js", "### src/a.js:9", "### src/a.js:20 (old side)", "### src/a.js:100", "### src/b.js:5"]);
+});
