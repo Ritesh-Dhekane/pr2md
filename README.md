@@ -13,6 +13,9 @@ and Bitbucket itself refuses writes as well.
 
 Bitbucket Cloud only: Bitbucket Server and Data Center are not supported.
 
+Docs, an animated demo and a [setup prompt for your coding agent](https://ritesh-dhekane.github.io/pr2md/#prompt):
+<https://ritesh-dhekane.github.io/pr2md/>
+
 ## Setup
 
 1. Clone this repo. There is nothing to install. (Optional: `npm link` puts `pr2md` on your PATH.)

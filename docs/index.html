@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pr2md: Bitbucket pull requests as Markdown</title>
+<meta name="description" content="Read Bitbucket Cloud pull requests as Markdown: approvals, builds, tasks and comments, in the terminal or from a coding agent. Read-only, no dependencies, MIT licensed.">
+<meta name="theme-color" content="#0b1220">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="pr2md">
+<meta property="og:title" content="pr2md: Bitbucket pull requests as Markdown">
+<meta property="og:description" content="Approvals, builds, tasks and comments, in the terminal or from a coding agent. Read-only.">
+<meta property="og:url" content="https://ritesh-dhekane.github.io/pr2md/">
+<meta property="og:image" content="https://ritesh-dhekane.github.io/pr2md/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="pr2md: Bitbucket pull requests as Markdown">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230f766e'/%3E%3Cg transform='translate(6 6) scale(1.25)' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round'%3E%3Ccircle cx='4' cy='3.5' r='1.7'/%3E%3Ccircle cx='4' cy='12.5' r='1.7'/%3E%3Ccircle cx='12' cy='12.5' r='1.7'/%3E%3Cpath d='M4 5.2v5.6M12 10.8V7a2.5 2.5 0 0 0-2.5-2.5H8'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f8fc;--panel:#fff;--ink:#0f172a;--mut:#475569;--line:#dbe3ef;--accent:#0f766e;--accent-ink:#fff;
+  --epic:#2563eb;--story:#16a34a;--code:#0b1220;--code-ink:#e2e8f0;--c-h:#93c5fd;--c-b:#fbbf24;--c-ac:#86efac;--c-g:#94a3b8;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b1220;--panel:#111a2e;--ink:#e8eef9;--mut:#9fb0cb;--line:#22304d;--accent:#2dd4bf;--accent-ink:#06101f;--epic:#60a5fa;--story:#4ade80;--code:#070d19;
+}}
+:root[data-theme="dark"]{--bg:#0b1220;--panel:#111a2e;--ink:#e8eef9;--mut:#9fb0cb;--line:#22304d;--accent:#2dd4bf;--accent-ink:#06101f;--epic:#60a5fa;--story:#4ade80;--code:#070d19}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent)}
+code,pre,.mono{font-family:ui-monospace,"Cascadia Code",Consolas,Menlo,monospace}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+
+header.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:20px;height:60px}
+.logo{font-weight:800;letter-spacing:-.02em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:10px}
+.logo i{width:26px;height:26px;border-radius:7px;background:var(--accent);display:grid;place-items:center}
+.logo svg{width:16px;height:16px}
+nav.links{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap}
+nav.links a{padding:6px 10px;border-radius:8px;text-decoration:none;color:var(--mut);font-size:15px}
+nav.links a:hover{background:var(--panel);color:var(--ink)}
+#theme{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;font:600 13px system-ui}
+
+.hero{padding:72px 0 28px;text-align:center}
+.hero h1{margin:0 0 14px;font-size:clamp(36px,6vw,64px);line-height:1.05;letter-spacing:-.035em}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,var(--accent),var(--epic));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:640px;margin:0 auto 26px;color:var(--mut);font-size:20px}
+.cmd{display:inline-flex;align-items:center;gap:10px;background:var(--code);color:var(--code-ink);padding:10px 12px 10px 16px;border-radius:12px;font-size:15px;max-width:100%}
+.cmd code{overflow:auto;white-space:nowrap}
+.copy{border:0;border-radius:8px;padding:6px 10px;background:#1e293b;color:#e2e8f0;cursor:pointer;font:600 13px system-ui}
+.prompt .bar{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;font-weight:700}
+.prompt pre{margin:0;background:var(--code);color:var(--code-ink);padding:16px;font-size:14px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.cta{display:flex;gap:12px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.btn{display:inline-block;padding:11px 18px;border-radius:10px;font-weight:700;text-decoration:none;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.btn.p{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+
+.demo{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:36px 0 12px}
+.pane{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;min-height:360px;display:flex;flex-direction:column}
+.pane h2{margin:0;padding:10px 16px;font:700 13px system-ui;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+.pr{padding:16px;display:flex;flex-direction:column;gap:10px}
+.pr p{margin:0;font-weight:700;font-size:18px}.pr p span{color:var(--mut);font-weight:500}
+.row{border:1px solid var(--line);border-left:5px solid var(--story);border-radius:10px;padding:8px 12px;display:flex;align-items:center;gap:10px;font-size:15px;background:var(--bg);transition:box-shadow .3s}
+.row.w{border-left-color:#d97706}
+.row b{margin-left:auto;font-size:13px;color:var(--mut)}
+.row.on{box-shadow:0 0 0 2px var(--accent)}
+#term{margin:0;background:var(--code);color:var(--code-ink);padding:16px;font-size:14px;line-height:1.7;flex:1;white-space:pre-wrap;overflow-wrap:anywhere}
+#term div{min-height:1.7em}#term .h{color:var(--c-h);font-weight:700}#term .c{color:var(--c-ac)}
+.status{text-align:center;color:var(--mut);font-size:14px;min-height:22px}
+
+section{padding:44px 0}
+section h2.s{font-size:30px;letter-spacing:-.02em;margin:0 0 6px}
+section>.wrap>p.lead{color:var(--mut);margin:0 0 22px;max-width:680px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:s}
+.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;counter-increment:s}
+.step::before{content:counter(s);display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-weight:800;margin-bottom:10px}
+.step h3{margin:0 0 4px;font-size:18px}.step p{margin:0;color:var(--mut);font-size:15px}
+.two>*,.demo>*{min-width:0}pre.block{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--code);color:var(--code-ink);border-radius:12px;padding:16px;overflow:auto;font-size:14px;line-height:1.6;margin:10px 0 16px}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:15px}
+th,td{text-align:left;padding:10px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+tr:last-child td{border-bottom:0}
+td code,p code,li code{background:color-mix(in srgb,var(--accent) 14%,transparent);padding:1px 6px;border-radius:5px;font-size:.9em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.note{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--accent);border-radius:10px;padding:12px 16px;margin:14px 0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700}
+details p{margin:8px 0 0;color:var(--mut)}
+footer{border-top:1px solid var(--line);padding:28px 0 44px;color:var(--mut);font-size:15px;text-align:center}
+
+@media (max-width:820px){.demo,.steps,.two{grid-template-columns:1fr}.hero{padding-top:44px}nav.links a.hide{display:none}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.row{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#top"><i aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="var(--accent-ink)" stroke-width="1.8" stroke-linecap="round"><circle cx="4" cy="3.5" r="1.7"/><circle cx="4" cy="12.5" r="1.7"/><circle cx="12" cy="12.5" r="1.7"/><path d="M4 5.2v5.6M12 10.8V7a2.5 2.5 0 0 0-2.5-2.5H8"/></svg></i>pr2md</a>
+  <nav class="links" aria-label="Page sections">
+    <a href="#prompt">Agent prompt</a><a class="hide" href="#quickstart">Quick start</a><a class="hide" href="#commands">Commands</a><a class="hide" href="#options">Options</a><a class="hide" href="#faq">FAQ</a>
+    <a class="hide" href="https://github.com/Ritesh-Dhekane/pr2md" target="_blank" rel="noopener">GitHub</a>
+  </nav>
+  <button id="theme" type="button" aria-label="Switch colour theme">Theme</button>
+</div></header>
+
+<main id="top">
+<div class="wrap">
+  <div class="hero">
+    <h1>Pull requests in.<br><em>Markdown out.</em></h1>
+    <p>Reviewers, builds, tasks and comments from Bitbucket Cloud, readable in the terminal and by coding agents. Read-only by design.</p>
+    <div class="cmd"><code id="cmdtext">pr2md prs --mine</code><button class="copy" type="button" data-copy="cmdtext">Copy</button></div>
+    <div class="cta"><a class="btn p" href="#prompt">Set up with your agent</a><a class="btn" href="#quickstart">Quick start</a><a class="btn" href="https://github.com/Ritesh-Dhekane/pr2md" target="_blank" rel="noopener">View on GitHub</a></div>
+  </div>
+
+  <div class="demo">
+    <div class="pane"><h2><span>Pull request</span><span class="mono">sample</span></h2><div class="pr">
+      <p>Add search to the menu page <span>#42</span></p>
+      <div class="row" id="r1">Asha<b>Approved</b></div>
+      <div class="row w" id="r2">Sam<b>Changes requested</b></div>
+      <div class="row" id="r3">unit-tests<b>Successful</b></div>
+      <div class="row w" id="r4">Add a test for no results<b>Open task</b></div>
+    </div></div>
+    <div class="pane"><h2><span>Terminal</span><span class="mono">markdown</span></h2><pre id="term" class="mono"></pre></div>
+  </div>
+</div>
+
+<section id="how"><div class="wrap">
+  <h2 class="s">How it works</h2>
+  <p class="lead">Ask in the terminal, read the answer there. Nothing in Bitbucket ever changes.</p>
+  <div class="steps">
+    <div class="step"><h3>Connect once</h3><p>Give it a token with read scopes only, in a local <code>.env</code> file.</p></div>
+    <div class="step"><h3>Ask</h3><p>List your pull requests, your review queue, or one pull request in detail.</p></div>
+    <div class="step"><h3>Read or hand over</h3><p>You get short Markdown, or <code>--json</code>. A coding agent can run it and act on the result.</p></div>
+  </div>
+</div></section>
+
+<section id="prompt"><div class="wrap">
+  <h2 class="s">Prompt for your agent</h2>
+  <p class="lead">Use Claude Code, Codex, Cursor or another coding agent? Paste this and it does the setup for you.</p>
+  <div class="pane prompt"><div class="bar"><span>Prompt</span><button class="copy" type="button" data-copy="prompttext">Copy prompt</button></div><pre class="mono" id="prompttext">Set up pr2md for me. It is a read-only command-line tool that prints Bitbucket Cloud pull requests as Markdown, so you can check them from the terminal: https://github.com/Ritesh-Dhekane/pr2md
+
+Rule for the whole job: never ask me to paste my API token in this chat, and never open or print .env after I have filled it in.
+
+Steps:
+1. Check that git and Node 22 or newer are installed. If something is missing, tell me what to install and stop.
+2. Clone https://github.com/Ritesh-Dhekane/pr2md into a folder outside my current project, for example ~/tools/pr2md. If it is already there, run git pull instead. There are no packages to install. Read README.md.
+3. In that folder, run npm link so that the pr2md command works everywhere. If that fails, use node &lt;that folder&gt;/bin/pr2md.mjs in place of pr2md from here on.
+4. Copy .env.example to .env in that folder, unless .env already exists. Ask me for my Bitbucket workspace (the first part of my repo URLs, after bitbucket.org/) and which repos to look at, and fill in BITBUCKET_WORKSPACE and BITBUCKET_REPOS.
+5. Tell me the full path of .env and ask me to fill in BITBUCKET_EMAIL (my Atlassian login email) and BITBUCKET_TOKEN myself. The token comes from https://id.atlassian.com/manage-profile/security/api-tokens: "Create API token with scopes", app Bitbucket, a short expiry, and only these scopes: read:user:bitbucket, read:workspace:bitbucket, read:repository:bitbucket, read:pullrequest:bitbucket. Wait until I say it is done.
+6. In that folder, run npm run smoke. It prints who I am and my repos. If it fails, explain the error and help me fix it.
+7. Ask me if I want this added to my project's instructions file (CLAUDE.md, AGENTS.md or the one you use), and add it if I say yes:
+   Bitbucket PRs: run `pr2md` (read-only) to check them, e.g. `pr2md prs --mine`, `pr2md queue`, `pr2md show &lt;repo&gt; &lt;id&gt;`, `pr2md comments &lt;repo&gt; &lt;id&gt; --unresolved`. For a PR's diff, fetch its branch and use git.
+8. Run pr2md prs --mine and pr2md queue, and tell me in a few lines which of my pull requests are waiting and what is waiting for my review.</pre></div>
+  <div class="note">You type the token into <code>.env</code> yourself. It never goes through the chat.</div>
+</div></section>
+
+<section id="quickstart"><div class="wrap">
+  <h2 class="s">Quick start</h2>
+  <p class="lead">Or set it up by hand. Node 22 or newer, no packages to install.</p>
+  <div class="two"><div>
+    <h3>1. Get the code</h3>
+<pre class="block">git clone https://github.com/Ritesh-Dhekane/pr2md
+cd pr2md
+npm link   # optional: puts pr2md on your PATH</pre>
+    <h3>2. Create a read-only token</h3>
+    <p>Open <a href="https://id.atlassian.com/manage-profile/security/api-tokens" target="_blank" rel="noopener">id.atlassian.com → Security → API tokens</a>, choose <strong>Create API token with scopes</strong>, then <strong>Bitbucket</strong>, a short expiry, and only these scopes:</p>
+<pre class="block">read:user:bitbucket
+read:workspace:bitbucket
+read:repository:bitbucket
+read:pullrequest:bitbucket</pre>
+  </div><div>
+    <h3>3. Add your settings</h3>
+<pre class="block"># .env  (git-ignored)
+BITBUCKET_EMAIL=your-atlassian-email
+BITBUCKET_TOKEN=the-token
+BITBUCKET_WORKSPACE=your-workspace
+BITBUCKET_REPOS=repo-a,repo-b   # optional</pre>
+    <h3>4. Check it, then use it</h3>
+<pre class="block"># prints who you are and your repos
+npm run smoke
+
+# your own open pull requests
+pr2md prs --mine</pre>
+    <p>Skipped <code>npm link</code>? Run <code>node bin/pr2md.mjs</code> in place of <code>pr2md</code>.</p>
+  </div></div>
+  <div class="note">The token is read only from the environment or <code>.env</code>, and sent only to Bitbucket's API.</div>
+</div></section>
+
+<section id="commands"><div class="wrap">
+  <h2 class="s">Commands</h2>
+  <p class="lead">Every command only reads.</p>
+  <table>
+    <tr><th>Command</th><th>Shows</th></tr>
+    <tr><td><code>pr2md prs</code></td><td>Open pull requests in your repos, newest update first.</td></tr>
+    <tr><td><code>pr2md queue</code></td><td>Pull requests waiting for your review, oldest first.</td></tr>
+    <tr><td><code>pr2md show web 42</code></td><td>Reviewers, builds, tasks and description of pull request 42 in the repo <code>web</code>.</td></tr>
+    <tr><td><code>pr2md comments web 42</code></td><td>Its comment threads, grouped by file and line.</td></tr>
+    <tr><td><code>pr2md repos</code></td><td>The repos in your workspace.</td></tr>
+    <tr><td><code>pr2md whoami</code></td><td>The account the token belongs to.</td></tr>
+  </table>
+</div></section>
+
+<section id="options"><div class="wrap">
+  <h2 class="s">Options</h2>
+  <table>
+    <tr><th>Option</th><th>Meaning</th></tr>
+    <tr><td><code>--mine</code></td><td>Only pull requests you wrote (<code>prs</code>).</td></tr>
+    <tr><td><code>--reviewing</code></td><td>Only pull requests where you are a reviewer (<code>prs</code>).</td></tr>
+    <tr><td><code>--repo a,b</code></td><td>Only these repos (<code>prs</code>).</td></tr>
+    <tr><td><code>--state S</code></td><td><code>OPEN</code> (default), <code>MERGED</code>, <code>DECLINED</code> or <code>SUPERSEDED</code> (<code>prs</code>).</td></tr>
+    <tr><td><code>--unresolved</code></td><td>Only threads that are not resolved (<code>comments</code>).</td></tr>
+    <tr><td><code>--json</code></td><td>JSON in place of Markdown.</td></tr>
+    <tr><td><code>--workspace ws</code></td><td>Another workspace than the one in <code>.env</code>.</td></tr>
+    <tr><td><code>--env path</code></td><td>Read settings from this file only.</td></tr>
+  </table>
+</div></section>
+
+<section id="agents"><div class="wrap">
+  <h2 class="s">With a coding agent</h2>
+  <p class="lead">Add this to your project's instructions file, such as <code>CLAUDE.md</code> or <code>AGENTS.md</code>. The prompt above offers to do it for you.</p>
+<pre class="block">Bitbucket PRs: run `pr2md` (read-only) to check them, e.g. `pr2md prs --mine`, `pr2md queue`,
+`pr2md show &lt;repo&gt; &lt;id&gt;`, `pr2md comments &lt;repo&gt; &lt;id&gt; --unresolved`.
+For a PR's diff, fetch its branch and use git.</pre>
+  <p>Then ask "which of my PRs still need approval?" or "summarise the unresolved comments on PR 42 in web and fix them".</p>
+</div></section>
+
+<section id="faq"><div class="wrap">
+  <h2 class="s">FAQ</h2>
+  <details><summary>Can it approve, comment or merge?</summary><p>No. It only sends GET requests, and a token with read scopes means Bitbucket refuses writes too.</p></details>
+  <details><summary>Does it work with Bitbucket Server or Data Center?</summary><p>No, only Bitbucket Cloud.</p></details>
+  <details><summary>Can I use an app password?</summary><p>No, Bitbucket has retired them. Use a scoped API token, or a workspace or repository access token with <code>BITBUCKET_EMAIL</code> left empty.</p></details>
+  <details><summary>Where does my token go?</summary><p>Only from your environment or a local <code>.env</code> to <code>api.bitbucket.org</code>. It is blanked out of error messages.</p></details>
+  <details><summary>Why does a list stop early?</summary><p>Lists stop after 5 pages of 50. The output says so when more exist.</p></details>
+</div></section>
+</main>
+
+<footer><div class="wrap">pr2md is open source under the <a href="https://github.com/Ritesh-Dhekane/pr2md/blob/prod/LICENSE" target="_blank" rel="noopener">MIT license</a>. · <a href="https://github.com/Ritesh-Dhekane/pr2md" target="_blank" rel="noopener">Source on GitHub</a></div></footer>
+
+<script>
+(function(){
+  var d=document,r=d.documentElement;
+  try{var t=localStorage.getItem('pr2md-theme');if(t)r.setAttribute('data-theme',t)}catch(e){}
+  d.getElementById('theme').onclick=function(){
+    var dark=r.getAttribute('data-theme')==='dark'||(!r.getAttribute('data-theme')&&matchMedia('(prefers-color-scheme:dark)').matches);
+    var n=dark?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem('pr2md-theme',n)}catch(e){}
+  };
+  d.querySelectorAll('.copy').forEach(function(b){
+    var label=b.textContent;
+    b.onclick=function(){
+      var el=d.getElementById(b.dataset.copy);
+      (navigator.clipboard?navigator.clipboard.writeText(el.textContent):Promise.reject()).then(function(){b.textContent='Copied'},function(){getSelection().selectAllChildren(el);b.textContent='Press Ctrl+C'});
+      setTimeout(function(){b.textContent=label},1600);
+    };
+  });
+
+  // [class, text, the pull request row it comes from]
+  var lines=[
+    ['h','# web #42: Add search to the menu page'],['',''],
+    ['h','## Reviewers'],['','- Asha (approved)','r1'],['','- Sam (changes requested)','r2'],['',''],
+    ['h','## Builds'],['','- SUCCESSFUL: unit-tests','r3'],['',''],
+    ['h','## Tasks'],['','- [ ] Add a test for no results (Sam)','r4']
+  ];
+  var term=d.getElementById('term'),cmd='$ pr2md show web 42';
+  function add(cls,text){var el=d.createElement('div');el.className=cls;el.textContent=text;term.appendChild(el);return el}
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches){add('c',cmd);lines.forEach(function(l){add(l[0],l[1])});return}
+  var first=add('c',''),i=0,on;
+  (function type(){
+    first.textContent=cmd.slice(0,++i);
+    if(i<cmd.length)return setTimeout(type,35);
+    i=0;setTimeout(function next(){
+      if(on)on.classList.remove('on');on=null;
+      if(i>=lines.length)return;
+      var l=lines[i++];add(l[0],l[1]);
+      if(l[2]){on=d.getElementById(l[2]);on.classList.add('on')}
+      setTimeout(next,l[2]?550:120);
+    },350);
+  })();
+})();
+</script>
+</body>
+</html>
