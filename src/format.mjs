@@ -53,8 +53,9 @@ export function prDetail(pr) {
   return lines.join("\n") + more(pr.truncated);
 }
 
+const lineOf = (inline) => inline.to ?? inline.from;
 const where = (inline) => {
-  const line = inline.to ?? inline.from;
+  const line = lineOf(inline);
   return `${inline.path}${line != null ? `:${line}` : ""}${inline.to == null && inline.from != null ? " (old side)" : ""}`;
 };
 
@@ -68,7 +69,7 @@ function comment(c, depth) {
 export function commentThreads({ values, truncated }) {
   if (!values.length) return "No comments." + more(truncated);
   const thread = (t) => [`### ${t.inline ? where(t.inline) : "General"}${t.resolved ? " (resolved)" : ""}`, comment(t, 0)].join("\n");
-  const inline = values.filter((t) => t.inline).sort((a, b) => a.inline.path.localeCompare(b.inline.path));
+  const inline = values.filter((t) => t.inline).sort((a, b) => a.inline.path.localeCompare(b.inline.path) || (lineOf(a.inline) ?? 0) - (lineOf(b.inline) ?? 0));
   return [...inline, ...values.filter((t) => !t.inline)].map(thread).join("\n\n") + `\n\n${values.length} threads.` + more(truncated);
 }
 
