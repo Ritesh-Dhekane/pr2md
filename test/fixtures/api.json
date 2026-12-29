@@ -1,0 +1,48 @@
+{
+  "user": { "display_name": "Alex Reviewer", "nickname": "alex", "uuid": "{u-alex}", "account_id": "x" },
+  "pr7": {
+    "id": 7, "title": "Add login | signup", "state": "OPEN", "draft": false,
+    "author": { "display_name": "Sam Author", "nickname": "sam", "uuid": "{u-sam}" },
+    "source": { "branch": { "name": "feat/login" } },
+    "destination": { "branch": { "name": "dev" }, "repository": { "full_name": "acme/web", "name": "Web" } },
+    "reviewers": [
+      { "display_name": "Alex Reviewer", "nickname": "alex", "uuid": "{u-alex}" },
+      { "display_name": "Kim Lead", "nickname": "kim", "uuid": "{u-kim}" }
+    ],
+    "participants": [
+      { "user": { "display_name": "Kim Lead", "nickname": "kim", "uuid": "{u-kim}" }, "role": "REVIEWER", "approved": false, "state": "changes_requested" },
+      { "user": { "display_name": "Lee Bystander", "nickname": "lee", "uuid": "{u-lee}" }, "role": "PARTICIPANT", "approved": false, "state": null }
+    ],
+    "comment_count": 4, "task_count": 1, "close_source_branch": true, "merge_commit": null,
+    "description": "Adds the login page.",
+    "created_on": "2026-12-01T10:00:00+00:00", "updated_on": "2026-12-20T10:00:00+00:00",
+    "links": { "html": { "href": "https://bitbucket.org/acme/web/pull-requests/7" }, "self": { "href": "https://api.bitbucket.org/2.0/repositories/acme/web/pullrequests/7" } }
+  },
+  "pr9": {
+    "id": 9, "title": "Fix footer", "state": "OPEN", "draft": true,
+    "author": { "display_name": "Sam Author", "nickname": "sam", "uuid": "{u-sam}" },
+    "source": { "branch": { "name": "fix/footer" } },
+    "destination": { "branch": { "name": "dev" }, "repository": { "full_name": "acme/web", "name": "Web" } },
+    "reviewers": [{ "display_name": "Alex Reviewer", "nickname": "alex", "uuid": "{u-alex}" }],
+    "participants": [
+      { "user": { "display_name": "Alex Reviewer", "nickname": "alex", "uuid": "{u-alex}" }, "role": "REVIEWER", "approved": true, "state": "approved" }
+    ],
+    "comment_count": 0, "task_count": 0,
+    "created_on": "2026-11-01T10:00:00+00:00", "updated_on": "2026-12-22T10:00:00+00:00",
+    "links": { "html": { "href": "https://bitbucket.org/acme/web/pull-requests/9" }, "self": { "href": "https://api.bitbucket.org/2.0/repositories/acme/web/pullrequests/9" } }
+  },
+  "statuses": [
+    { "key": "build-1", "name": "Pipeline #12", "state": "FAILED", "url": "https://bitbucket.org/acme/web/pipelines/12", "updated_on": "2026-12-20T11:00:00+00:00" }
+  ],
+  "tasks": [
+    { "id": 1, "state": "UNRESOLVED", "content": { "raw": "Add a test" }, "creator": { "display_name": "Kim Lead", "nickname": "kim", "uuid": "{u-kim}" } },
+    { "id": 2, "state": "RESOLVED", "content": { "raw": "Rename var" }, "creator": { "display_name": "Kim Lead", "nickname": "kim", "uuid": "{u-kim}" } }
+  ],
+  "comments": [
+    { "id": 100, "content": { "raw": "Why not reuse the helper?" }, "user": { "display_name": "Kim Lead", "nickname": "kim", "uuid": "{u-kim}" }, "deleted": false, "inline": { "path": "src/login.js", "from": null, "to": 12 }, "created_on": "2026-12-02T10:00:00+00:00", "updated_on": "2026-12-02T10:00:00+00:00" },
+    { "id": 101, "parent": { "id": 100 }, "content": { "raw": "Good point, done." }, "user": { "display_name": "Sam Author", "nickname": "sam", "uuid": "{u-sam}" }, "deleted": false, "inline": { "path": "src/login.js", "from": null, "to": 12 }, "created_on": "2026-12-03T10:00:00+00:00", "updated_on": "2026-12-03T10:00:00+00:00" },
+    { "id": 102, "content": { "raw": "Typo" }, "user": { "display_name": "Kim Lead", "nickname": "kim", "uuid": "{u-kim}" }, "deleted": false, "inline": { "path": "src/a.js", "from": 3, "to": null }, "resolution": { "type": "comment_resolution", "created_on": "2026-12-04T10:00:00+00:00" }, "created_on": "2026-12-02T11:00:00+00:00", "updated_on": "2026-12-02T11:00:00+00:00" },
+    { "id": 103, "content": { "raw": "" }, "user": { "display_name": "Lee Bystander", "nickname": "lee", "uuid": "{u-lee}" }, "deleted": true, "created_on": "2026-12-05T10:00:00+00:00", "updated_on": "2026-12-05T10:00:00+00:00" },
+    { "id": 104, "content": { "raw": "Looks good overall" }, "user": { "display_name": "Lee Bystander", "nickname": "lee", "uuid": "{u-lee}" }, "deleted": false, "created_on": "2026-12-06T10:00:00+00:00", "updated_on": "2026-12-07T10:00:00+00:00" }
+  ]
+}
