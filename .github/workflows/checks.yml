@@ -1,4 +1,5 @@
 name: checks
+# Runs npm test on release PRs into prod; required by prod branch protection.
 
 on:
   workflow_dispatch:
