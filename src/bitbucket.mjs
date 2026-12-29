@@ -85,10 +85,11 @@ export async function getPullRequest(api, { workspace, repo, id }) {
   const [pr, statuses, tasks] = await Promise.all([api.get(base), api.getAll(`${base}/statuses`), api.getAll(`${base}/tasks`)]);
   return {
     ...pullRequest(pr),
+    head_commit: pr.source?.commit?.hash ?? null,
     description: pr.description ?? pr.summary?.raw ?? "",
     close_source_branch: Boolean(pr.close_source_branch),
     merge_commit: pr.merge_commit?.hash ?? null,
-    builds: statuses.values.map((s) => ({ name: s.name ?? s.key, state: s.state, url: s.url, updated_on: s.updated_on })),
+    builds: statuses.values.map((s) => ({ name: s.name ?? s.key, state: s.state, url: s.url, updated_on: s.updated_on, commit: s.commit?.hash ?? null })),
     tasks: tasks.values.map((t) => ({ id: t.id, state: t.state, text: t.content?.raw ?? "", creator: user(t.creator) })),
     truncated: statuses.truncated || tasks.truncated,
   };

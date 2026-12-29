@@ -25,6 +25,9 @@ export function prTable({ values, truncated }) {
   return ["| Repo | PR | Title | Author | Branch | Reviewers | Comments | Open tasks | Updated |", "|---|---|---|---|---|---|---|---|---|", ...rows.map((r) => `| ${r} |`)].join("\n") + `\n\n${values.length} pull requests.` + more(truncated);
 }
 
+/** The commit a build ran on, and whether it is the PR's latest (the API gives a short hash for the PR, a full one for builds). */
+const builtOn = (commit, head) => (commit ? ` on ${commit.slice(0, 12)}${head ? (commit.slice(0, 12) === head.slice(0, 12) ? ", latest commit" : ", not the latest commit") : ""}` : "");
+
 export function prDetail(pr) {
   const lines = [
     `# ${pr.repo} #${pr.id}: ${pr.title}`,
@@ -32,6 +35,7 @@ export function prDetail(pr) {
     `- State: ${pr.state}${pr.draft ? " (draft)" : ""}`,
     `- Author: ${name(pr.author)}`,
     `- Branch: ${pr.source} → ${pr.destination}${pr.close_source_branch ? " (source branch closes on merge)" : ""}`,
+    ...(pr.head_commit ? [`- Latest commit: ${pr.head_commit.slice(0, 12)}`] : []),
     `- Created: ${day(pr.created_on)}, updated: ${day(pr.updated_on)}`,
     `- Comments: ${pr.comment_count}, open tasks: ${pr.task_count}`,
     ...(pr.merge_commit ? [`- Merge commit: ${pr.merge_commit}`] : []),
@@ -42,7 +46,7 @@ export function prDetail(pr) {
     ...(pr.others.length ? ["", "## Other participants", ...pr.others.map((r) => `- ${reviewer(r)}`)] : []),
     "",
     "## Builds",
-    ...(pr.builds.length ? pr.builds.map((b) => `- ${b.state}: ${b.name}${b.url ? ` (${b.url})` : ""}`) : ["- none"]),
+    ...(pr.builds.length ? pr.builds.map((b) => `- ${b.state}: ${b.name}${builtOn(b.commit, pr.head_commit)}${b.url ? ` (${b.url})` : ""}`) : ["- none"]),
     "",
     "## Tasks",
     ...(pr.tasks.length ? pr.tasks.map((t) => `- [${t.state === "RESOLVED" ? "x" : " "}] ${t.text.trim()} (${name(t.creator)})`) : ["- none"]),
