@@ -1,0 +1,20 @@
+# pr2md
+
+> Read-only command-line tool that shows Bitbucket Cloud pull requests as Markdown.
+
+pr2md lists open pull requests with reviewers, approvals, builds, tasks and threaded comments. It is for developers and coding agents working in a terminal. It only sends GET requests. It needs Node 22 or newer and has no dependencies. Bitbucket Server and Data Center are not supported. MIT licensed. Built by Ritesh Dhekane.
+
+## Docs
+
+- [Live page](https://ritesh-dhekane.github.io/pr2md/): docs, animated demo and a setup prompt for a coding agent
+- [README](https://github.com/Ritesh-Dhekane/pr2md/blob/prod/README.md): full documentation
+- [Install](https://github.com/Ritesh-Dhekane/pr2md/blob/prod/README.md#setup): clone the repo, create a read-only API token, fill in .env
+- [Usage](https://github.com/Ritesh-Dhekane/pr2md/blob/prod/README.md#use): commands and options
+
+## Source
+
+- [Repository](https://github.com/Ritesh-Dhekane/pr2md): source code
+
+## Author
+
+- [Ritesh Dhekane](https://ritesh-dhekane.github.io/): full-stack developer in Pune, built this project
