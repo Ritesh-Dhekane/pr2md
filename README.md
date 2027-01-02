@@ -3,6 +3,8 @@
 Read Bitbucket Cloud pull requests as Markdown, for developers and coding agents working in a terminal:
 open PRs, reviewers and their approvals, builds, tasks and threaded comments. No dependencies, Node 22 or newer.
 
+[![A Bitbucket pull request shown as Markdown in the terminal](docs/demo.gif)](https://ritesh-dhekane.github.io/pr2md/)
+
 It is made for the terminal and for coding agents such as Claude Code: the agent runs `pr2md`, reads the
 Markdown (or `--json`) and knows where your PRs stand.
 
